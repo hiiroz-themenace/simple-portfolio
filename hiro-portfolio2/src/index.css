@@ -45,7 +45,7 @@
 
   .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%); translate: -100px -100px; }
   .cursor-dot { width: 6px; height: 6px; background: var(--color-blue); }
-  .cursor-ring { width: 32px; height: 32px; border: 1px solid rgb(111 177 255 / .45); transition: width .2s, height .2s; }
+  .cursor-ring { width: 32px; height: 32px; border: 1px solid rgb(111 177 255 / .45); transition: translate .18s ease-out, width .2s, height .2s; }
   .cursor-ring.is-hot { width: 48px; height: 48px; }
 }
 

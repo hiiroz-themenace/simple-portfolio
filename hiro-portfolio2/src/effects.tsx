@@ -7,22 +7,17 @@ export function Cursor() {
   const dot = useRef<HTMLDivElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!matchMedia('(pointer: fine)').matches || calm()) return
-    let x = -100, y = -100, rx = -100, ry = -100, frame = 0
+    if (!matchMedia('(pointer: fine)').matches) return
     const move = (e: globalThis.PointerEvent) => {
-      x = e.clientX; y = e.clientY
-      const hot = (e.target as Element).closest('a, button')
-      ring.current?.classList.toggle('is-hot', !!hot)
-    }
-    const tick = () => {
-      rx += (x - rx) * 0.16; ry += (y - ry) * 0.16
-      if (dot.current) dot.current.style.translate = `${x}px ${y}px`
-      if (ring.current) ring.current.style.translate = `${rx}px ${ry}px`
-      frame = requestAnimationFrame(tick)
+      const position = `${e.clientX}px ${e.clientY}px`
+      if (dot.current) dot.current.style.translate = position
+      if (ring.current) {
+        ring.current.style.translate = position
+        ring.current.classList.toggle('is-hot', !!(e.target as Element).closest('a, button'))
+      }
     }
     addEventListener('pointermove', move)
-    tick()
-    return () => { removeEventListener('pointermove', move); cancelAnimationFrame(frame) }
+    return () => removeEventListener('pointermove', move)
   }, [])
   return (<><div ref={dot} className="cursor-dot" aria-hidden /><div ref={ring} className="cursor-ring" aria-hidden /></>)
 }
