@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { PortableText, type PortableTextBlock } from '@portabletext/react'
 import { usePost, usePosts } from './sanity'
 import { Latex } from './Latex'
+import { Video } from './Video'
 
 const formatDate = (date?: string) =>
   date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
@@ -17,6 +18,7 @@ export function RichText({ value }: { value: PortableTextBlock[] }) {
           types: {
             image: ({ value }) => <img src={`${value.url}?w=1200&auto=format`} alt={value.alt ?? ''} />,
             latex: ({ value, isInline }) => <Latex code={value.body} inline={isInline} />,
+            video: ({ value }) => <Video url={value.url} />,
           },
         }}
       />

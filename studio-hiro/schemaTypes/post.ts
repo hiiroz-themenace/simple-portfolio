@@ -16,6 +16,12 @@ export const post = defineType({
         { type: 'block', of: [{ type: 'latex', title: 'Inline math' }] },
         { type: 'latex', title: 'Math block' },
         { type: 'image', fields: [{ name: 'alt', type: 'string', title: 'Image description' }] },
+        {
+          type: 'object',
+          name: 'video',
+          title: 'Video',
+          fields: [{ name: 'url', type: 'url', title: 'Learning Reference' }],
+        },
       ],
     }),
   ],
