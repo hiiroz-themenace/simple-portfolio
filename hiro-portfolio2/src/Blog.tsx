@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { PortableText, type PortableTextBlock } from '@portabletext/react'
 import { usePost, usePosts } from './sanity'
+import { Latex } from './Latex'
 
 const formatDate = (date?: string) =>
   date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
@@ -12,7 +13,12 @@ export function RichText({ value }: { value: PortableTextBlock[] }) {
     <div className="post mt-8">
       <PortableText
         value={value}
-        components={{ types: { image: ({ value }) => <img src={`${value.url}?w=1200&auto=format`} alt={value.alt ?? ''} /> } }}
+        components={{
+          types: {
+            image: ({ value }) => <img src={`${value.url}?w=1200&auto=format`} alt={value.alt ?? ''} />,
+            latex: ({ value, isInline }) => <Latex code={value.body} inline={isInline} />,
+          },
+        }}
       />
     </div>
   )

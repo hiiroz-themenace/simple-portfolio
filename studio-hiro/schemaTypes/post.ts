@@ -12,7 +12,11 @@ export const post = defineType({
     defineField({
       name: 'body',
       type: 'array',
-      of: [{ type: 'block' }, { type: 'image', fields: [{ name: 'alt', type: 'string', title: 'Image description' }] }],
+      of: [
+        { type: 'block', of: [{ type: 'latex', title: 'Inline math' }] },
+        { type: 'latex', title: 'Math block' },
+        { type: 'image', fields: [{ name: 'alt', type: 'string', title: 'Image description' }] },
+      ],
     }),
   ],
 })

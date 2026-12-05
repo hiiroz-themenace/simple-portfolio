@@ -1,5 +1,6 @@
 import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
+import { latexInput } from 'sanity-plugin-latex-input'
 import { schemaTypes } from './schemaTypes'
 
 export default defineConfig({
@@ -7,6 +8,6 @@ export default defineConfig({
   title: 'Hiro Portfolio',
   projectId: 'yc4po2e5',
   dataset: 'production',
-  plugins: [structureTool()],
+  plugins: [structureTool(), latexInput()],
   schema: { types: schemaTypes },
 })
