@@ -19,7 +19,12 @@ export function Cursor() {
     addEventListener('pointermove', move)
     return () => removeEventListener('pointermove', move)
   }, [])
-  return (<><div ref={dot} className="cursor-dot" aria-hidden /><div ref={ring} className="cursor-ring" aria-hidden /></>)
+  return (
+  <>
+    <div ref={dot} className="cursor-dot" style={{ translate: '-100px -100px' }} aria-hidden />
+    <div ref={ring} className="cursor-ring" style={{ translate: '-100px -100px' }} aria-hidden />
+  </>
+  )
 }
 
 /** A link that leans toward the pointer. */
