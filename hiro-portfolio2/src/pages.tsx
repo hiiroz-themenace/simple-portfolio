@@ -22,6 +22,7 @@ export function ProjectsPage() {
   const projects = useProjects()
   return (
     <Page>
+      <Link to="/" className="pill mb-10">← Back to home</Link>
       <Title bold="All" light="projects" />
       {projects
         ? projects.map((p) => <MotionCard key={p.slug}><ProjectRow p={p} /></MotionCard>)
@@ -68,6 +69,7 @@ export function ProjectPage() {
 export function BlogPage() {
   return (
     <Page>
+      <Link to="/" className="pill mb-10">← Back to home</Link>
       <Title bold="Blog" light="and notes" />
       <BlogList />
     </Page>
