@@ -10,7 +10,13 @@ const client = createClient({
   useCdn: true,
 })
 
+export type ProjectItem = Project & { slug: string; body?: PortableTextBlock[] }
+
+const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 const projectsQuery = `*[_type == "project"] | order(order asc, _createdAt asc) {
+  "slug": slug.current,
+  body[]{ ..., _type == "image" => { "url": asset->url } },
   "name": coalesce(name, ""),
   "context": coalesce(context, ""),
   "role": coalesce(role, ""),
@@ -30,25 +36,33 @@ const postQuery = `*[_type == "post" && slug.current == $slug][0] { ${postFields
   body[]{ ..., _type == "image" => { "url": asset->url } }
 }`
 
+// hasil disimpan supaya pindah halaman tidak memuat ulang
+const cache = new Map<string, unknown>()
+
 /** undefined = masih memuat, null = gagal */
 function useQuery<T>(query: string, params: Record<string, string> = {}) {
-  const [data, setData] = useState<T | null | undefined>(undefined)
   const key = JSON.stringify(params)
+  const id = query + key
+  const [state, setState] = useState<{ id: string; data: T | null }>()
   useEffect(() => {
+    if (cache.has(id)) return
     let alive = true
     client.fetch<T>(query, JSON.parse(key))
-      .then((result) => alive && setData(result))
-      .catch((error) => { console.error('Sanity:', error); if (alive) setData(null) })
+      .then((data) => { cache.set(id, data); if (alive) setState({ id, data }) })
+      .catch((error) => { console.error('Sanity:', error); if (alive) setState({ id, data: null }) })
     return () => { alive = false }
-  }, [query, key])
-  return data
+  }, [query, key, id])
+  if (cache.has(id)) return cache.get(id) as T
+  return state?.id === id ? state.data : undefined
 }
 
 /** Proyek dari Sanity. Kalau gagal atau masih kosong, pakai data.ts. */
-export function useProjects() {
-  const data = useQuery<Project[]>(projectsQuery)
+export function useProjects(): ProjectItem[] | undefined {
+  const data = useQuery<(Project & { slug?: string; body?: PortableTextBlock[] })[]>(projectsQuery)
   if (data === undefined) return undefined
-  return data?.length ? data : localProjects
+  const list: (Project & { slug?: string; body?: PortableTextBlock[] })[] = data?.length ? data : localProjects
+  // kalau slug belum diisi di Sanity, dibuat otomatis dari nama
+  return list.map((p) => ({ ...p, slug: p.slug || slugify(p.name) }))
 }
 
 export const usePosts = () => useQuery<PostPreview[]>(postsQuery)

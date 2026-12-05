@@ -12,8 +12,16 @@ let lenis: Lenis | null = null
 export function scrollToId(id: string) {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el)
-  else el.scrollIntoView()
+  if (lenis) {
+    lenis.resize() // tinggi halaman baru berubah, hitung ulang dulu
+    lenis.scrollTo(el)
+  } else el.scrollIntoView()
+}
+
+/** Langsung ke atas tanpa animasi (dipakai saat pindah halaman). */
+export function jumpToTop() {
+  if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
+  else window.scrollTo(0, 0)
 }
 
 /** Pasang Lenis sekali di App, dan sinkronkan dengan ScrollTrigger. */

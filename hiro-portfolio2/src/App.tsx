@@ -1,22 +1,35 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { about, email, experience, links, marquee, toolGroups, type Project } from './data'
+import { about, email, experience, links, marquee, toolGroups } from './data'
 import { Cursor, Magnetic } from './effects'
 import { MotionCard } from './motion/MotionCard'
 import { SplitTitle } from './motion/SplitTitle'
-import { scrollToId, useSmoothScroll } from './motion/useSmoothScroll'
+import { jumpToTop, scrollToId, useSmoothScroll } from './motion/useSmoothScroll'
 import { TypeText } from './motion/TypeText'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { BlogList, PostPage } from './Blog'
-import { useProjects } from './sanity'
+import { BlogPage, NotFound, ProjectPage, ProjectsPage } from './pages'
+import { ProjectRow } from './ProjectRow'
+import { usePosts, useProjects } from './sanity'
 
 const nav = [['about', 'About'], ['project', 'Project'], ['experience', 'Experience'], ['blog', 'Blog'], ['contact', 'Contact']]
 
-const go = scrollToId
-
-
+// menu ini membuka halaman sendiri, sisanya scroll di halaman utama
+const pages: Record<string, string> = { project: '/projects', blog: '/blog' }
 
 function NavLink({ id, children, className, onGo }: { id: string; children: ReactNode; className?: string; onGo?: () => void }) {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
   return (
-    <a href={`#${id}`} className={className} onClick={(e) => { e.preventDefault(); onGo?.(); go(id) }}>
+    <a
+      href={`/#${id}`}
+      className={className}
+      onClick={(e) => {
+        e.preventDefault()
+        onGo?.()
+        if (pathname === '/') scrollToId(id)
+        else navigate('/', { state: { section: id } })
+      }}
+    >
       {children}
     </a>
   )
@@ -27,6 +40,7 @@ function Navbar() {
   const [progress, setProgress] = useState(0)
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { pathname } = useLocation()
   useEffect(() => {
     const update = () => {
       setScrolled(scrollY > 40)
@@ -38,15 +52,20 @@ function Navbar() {
         if (el && el.getBoundingClientRect().top < innerHeight * 0.4) current = id
       }
       if (max > 0 && scrollY >= max - 2) current = 'contact'
+      if (pathname.startsWith('/projects')) current = 'project'
+      if (pathname.startsWith('/blog')) current = 'blog'
       setActive(current)
     }
     update()
     addEventListener('scroll', update, { passive: true })
     return () => removeEventListener('scroll', update)
-  }, [])
-  const items = nav.map(([id, label]) => (
-    <NavLink key={id} id={id} onGo={() => setOpen(false)} className={`nav-link ${active === id ? 'is-active' : ''}`}>{label}</NavLink>
-  ))
+  }, [pathname])
+  const items = nav.map(([id, label]) => {
+    const className = `nav-link ${active === id ? 'is-active' : ''}`
+    return pages[id]
+      ? <Link key={id} to={pages[id]} onClick={() => setOpen(false)} className={className}>{label}</Link>
+      : <NavLink key={id} id={id} onGo={() => setOpen(false)} className={className}>{label}</NavLink>
+  })
   return (
     <header className={`nav-wrap ${scrolled || open ? '' : 'is-top'}`}>
       <nav className="nav-shell" aria-label="Main">
@@ -71,35 +90,6 @@ function Section({ id, light, bold, children }: { id: string; bold: string; ligh
   )
 }
 
-function ProjectRow({ p }: { p: Project }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <article className="grid gap-6 border-t border-line py-10 md:grid-cols-2 md:gap-12">
-      <div>
-        {p.image ? (
-          <img src={p.image} alt={`${p.name} preview`} className="aspect-video w-full rounded-2xl object-cover" />
-        ) : (
-          <div className="placeholder aspect-video">{p.name} mockup goes here</div>
-        )}
-      </div>
-      <div>
-        <h3 className="text-2xl font-semibold md:text-3xl">{p.name}</h3>
-        <p className="mt-1 text-sm text-muted">{p.context}</p>
-        <p className="text-sm font-medium text-blue">{p.role}</p>
-        <p className="mt-4">{p.summary}</p>
-        <ul className="mt-4 flex flex-wrap gap-2">{p.tags.map((t) => <li key={t} className="chip">{t}</li>)}</ul>
-        <div className="mt-5 flex gap-6 text-sm font-semibold">
-          <button aria-expanded={open} onClick={() => setOpen(!open)}>
-            <span className="mr-2 text-blue">{open ? '×' : '+'}</span>{open ? 'Hide highlights' : 'Show highlights'}
-          </button>
-          {p.link && <a href={p.link} target="_blank" rel="noreferrer">View project ↗</a>}
-        </div>
-        {open && <ul className="mt-4 list-disc space-y-2 pl-5 text-muted marker:text-blue">{p.highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
-      </div>
-    </article>
-  )
-}
-
 function Marquee() {
   return (
     <div className="marquee space-y-3 overflow-hidden py-6" aria-hidden>
@@ -121,17 +111,60 @@ function Marquee() {
 }
 
 export default function App() {
-  const slug = new URLSearchParams(location.search).get('post')
-  return slug ? <PostPage slug={slug} /> : <Home />
+  return (
+    <BrowserRouter>
+      <Layout />
+    </BrowserRouter>
+  )
 }
 
-function Home() {
+/** Bagian yang sama di semua halaman. */
+function Layout() {
   useSmoothScroll()
-  const projects = useProjects()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    jumpToTop()
+    document.title = 'Fakhiroh Pannyiwi'
+  }, [pathname])
   return (
     <>
       <Cursor />
       <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/:slug" element={<ProjectPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<PostPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  )
+}
+
+function Home() {
+  const projects = useProjects()
+  const posts = usePosts()
+  const { state, search } = useLocation()
+  const navigate = useNavigate()
+  const ready = projects !== undefined && posts !== undefined
+  const section: string | undefined = state?.section
+  const oldPost = new URLSearchParams(search).get('post')
+
+  // datang dari halaman lain: scroll ke bagian yang diklik setelah konten siap
+  useEffect(() => {
+    if (!section || !ready) return
+    const timer = setTimeout(() => {
+      scrollToId(section)
+      navigate('/', { replace: true, state: null })
+    }, 150)
+    return () => clearTimeout(timer)
+  }, [section, ready, navigate])
+
+  // link lama (?post=...) diarahkan ke alamat baru
+  if (oldPost) return <Navigate to={`/blog/${encodeURIComponent(oldPost)}`} replace />
+
+  return (
       <main>
         <div className="relative isolate">
           <img
@@ -170,8 +203,9 @@ function Home() {
 
         <Section id="project" bold="Selected" light="projects">
           {projects
-            ? projects.map((p) => <MotionCard key={p.name}><ProjectRow p={p} /></MotionCard>)
+            ? projects.slice(0, 2).map((p) => <MotionCard key={p.slug}><ProjectRow p={p} /></MotionCard>)
             : <div className="placeholder min-h-48">Loading projects…</div>}
+          <Link to="/projects" className="pill mt-6">See all projects</Link>
         </Section>
 
         <Section id="experience" bold="Where I've" light="contributed">
@@ -188,7 +222,8 @@ function Home() {
         </Section>
 
         <Section id="blog" bold="Blog" light="and notes">
-          <BlogList />
+          <BlogList limit={1} />
+          <Link to="/blog" className="pill mt-6">See all posts</Link>
         </Section>
 
         <section id="contact" className="relative overflow-hidden">
@@ -210,6 +245,5 @@ function Home() {
           </div>
         </section>
       </main>
-    </>
   )
 }
