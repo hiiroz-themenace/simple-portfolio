@@ -218,7 +218,7 @@ function Home() {
               </li>
             ))}
           </ol>
-          <div className="placeholder mt-12 min-h-32">A short description about your experience goes here.</div>
+          <div className="placeholder mt-12 min-h-32">Will be add later</div>
         </Section>
 
         <Section id="blog" bold="Blog" light="and notes">
