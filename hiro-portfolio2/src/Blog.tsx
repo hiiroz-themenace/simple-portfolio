@@ -18,7 +18,7 @@ export function RichText({ value }: { value: PortableTextBlock[] }) {
           types: {
             image: ({ value }) => <img src={`${value.url}?w=1200&auto=format`} alt={value.alt ?? ''} />,
             latex: ({ value, isInline }) => <Latex code={value.body} inline={isInline} />,
-            video: ({ value }) => <Video url={value.url} />,
+            video: ({ value }) => <Video url={value.url} shape={value.shape} />,
           },
         }}
       />

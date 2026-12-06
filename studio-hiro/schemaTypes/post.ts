@@ -20,7 +20,16 @@ export const post = defineType({
           type: 'object',
           name: 'video',
           title: 'Video',
-          fields: [{ name: 'url', type: 'url', title: 'Learning Reference' }],
+          fields: [
+            { name: 'url', type: 'url', title: 'Google Drive or YouTube link' },
+            {
+              name: 'shape',
+              type: 'string',
+              title: 'Video shape',
+              options: { list: ['Wide (16:9)', 'Standard (4:3)', 'Square', 'Vertical (9:16)'] },
+              initialValue: 'Wide (16:9)',
+            },
+          ],
         },
       ],
     }),
